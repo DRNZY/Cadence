@@ -373,70 +373,40 @@ const tick = (now: number) => {
           <div
             className="cadence-pop-in relative flex flex-col items-center justify-center w-full max-w-5xl 2xl:max-w-6xl my-auto px-4 z-10 hero-surface"
           >
-            {/* Sleeve + Peeking Vinyl Record Presentation (Fluid Dynamic Scaling & Centered Envelope) */}
+            {/* Pure Static Album Artwork Hero Frame (Clean, Solid, Zero Jitter) */}
             <div 
-              className="relative select-none transition-all duration-500 ease-out hover:scale-[1.02] group cursor-pointer"
+              className="relative select-none shrink-0"
               style={{
-                width: `${isPlaying ? Math.round(dynamicSleeveSize * 1.38) : dynamicSleeveSize}px`,
+                width: `${dynamicSleeveSize}px`,
                 height: `${dynamicSleeveSize}px`,
-                transition: "width 300ms ease, height 300ms ease, transform 500ms cubic-bezier(0.16, 1, 0.3, 1)"
               }}
             >
-              {/* Vinyl Record that slides out smoothly from behind sleeve (Strictly at z-10 behind the jacket) */}
-              <div
-                className={`absolute top-1/2 -translate-y-1/2 aspect-square rounded-full shadow-2xl z-10 pointer-events-none transition-all duration-700 ease-out ${
-                  isPlaying 
-                    ? "opacity-100 rotate-12" 
-                    : "opacity-0 rotate-0"
-                }`}
-                style={{
-                  width: `${Math.round(dynamicSleeveSize * 0.94)}px`,
-                  height: `${Math.round(dynamicSleeveSize * 0.94)}px`,
-                  right: isPlaying ? 0 : `${Math.round(dynamicSleeveSize * 0.03)}px`,
-                  background: "radial-gradient(circle, #25252a 0%, #16161a 50%, #0a0a0c 100%)",
-                  boxShadow: "0 20px 40px rgba(0,0,0,0.6)",
-                  border: "2px solid rgba(255,255,255,0.08)"
-                }}
-              >
-                {/* Vinyl Grooves Texture */}
-                <div className="absolute inset-0 rounded-full vinyl-grooves opacity-95" />
-                {/* Dynamic Vinyl Sheen */}
-                <div className="absolute inset-0 rounded-full vinyl-sheen opacity-80" />
-                {/* Spinning Center Label with Album Artwork */}
-                <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[34%] aspect-square rounded-full overflow-hidden border-2 border-neutral-900 shadow-lg ${isPlaying ? "animate-spin-vinyl" : ""}`}>
-                  <img src={coverUrl} alt="" className="w-full h-full object-cover select-none pointer-events-none" />
-                  <div className="absolute inset-0 bg-black/15" />
-                  {/* Spindle hole */}
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-neutral-950 border border-neutral-400/80 shadow-inner" />
-                </div>
-              </div>
-
-              {/* Main Album Jacket Card Frame (Firmly in front at z-20) */}
+              {/* Main Album Jacket Card Frame */}
               <div
                 style={{
                   width: `${dynamicSleeveSize}px`,
                   height: `${dynamicSleeveSize}px`,
                   WebkitMaskImage: "-webkit-radial-gradient(white, black)"
                 }}
-                className="absolute left-0 top-0 shrink-0 aspect-square rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-neutral-900 z-20 pointer-events-none"
+                className="w-full h-full aspect-square rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-neutral-900"
               >
                 <img
                   src={coverUrl}
                   alt={currentTrack?.album || "Cover"}
-                  className="w-full h-full object-cover select-none pointer-events-none transition-transform duration-500 group-hover:scale-[1.02]"
+                  className="w-full h-full object-cover select-none pointer-events-none"
                   style={{ WebkitMaskImage: "-webkit-radial-gradient(white, black)" }}
                 />
                 {/* Glass sheen highlight */}
                 <div className="absolute inset-0 bg-gradient-to-tr from-black/40 via-transparent to-white/10 pointer-events-none" />
               </div>
 
-              {/* Ambient Floor Shadow / Reflection */}
+              {/* Ambient Floor Shadow */}
               <div 
-                className={`absolute -bottom-8 left-1/2 -translate-x-1/2 h-14 rounded-full blur-2xl pointer-events-none transition-all duration-700 ${
-                  isPlaying ? "opacity-80 scale-105" : "opacity-35 scale-95"
+                className={`absolute -bottom-8 left-1/2 -translate-x-1/2 h-14 rounded-full blur-2xl pointer-events-none transition-opacity duration-500 ${
+                  isPlaying ? "opacity-80" : "opacity-35"
                 }`}
                 style={{
-                  width: `${Math.round(dynamicSleeveSize * 1.1)}px`,
+                  width: `${Math.round(dynamicSleeveSize * 1.05)}px`,
                   background: "radial-gradient(ellipse at center, var(--primary-glow, rgba(255,255,255,0.35)) 0%, rgba(0,0,0,0.9) 60%, transparent 80%)"
                 }}
               />
