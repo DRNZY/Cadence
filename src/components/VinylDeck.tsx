@@ -337,9 +337,9 @@ const tick = (now: number) => {
     const normY = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5));
 
     targetTiltRef.current = {
-      x: normX * 12,
-      y: -normY * 12,
-      scale: 1.025
+      x: normX * 6,
+      y: -normY * 6,
+      scale: 1.015
     };
     startTiltLoop();
   };
@@ -508,8 +508,9 @@ const tick = (now: number) => {
                   style={{
                     width: `${dynamicSleeveSize}px`,
                     height: `${dynamicSleeveSize}px`,
-                    transform: "translateZ(26px)",
-                    transformStyle: "preserve-3d"
+                    transform: "translateZ(1px)",
+                    transformStyle: "preserve-3d",
+                    WebkitMaskImage: "-webkit-radial-gradient(white, black)"
                   }}
                   className="shrink-0 aspect-square rounded-3xl overflow-hidden shadow-2xl relative border border-white/15 bg-neutral-900 z-10"
                 >
@@ -517,6 +518,7 @@ const tick = (now: number) => {
                     src={coverUrl}
                     alt={currentTrack?.album || "Cover"}
                     className="w-full h-full object-cover select-none pointer-events-none"
+                    style={{ WebkitMaskImage: "-webkit-radial-gradient(white, black)" }}
                   />
                   {/* Glass sheen highlight */}
                   <div className="absolute inset-0 bg-gradient-to-tr from-black/40 via-transparent to-white/10 pointer-events-none" />
