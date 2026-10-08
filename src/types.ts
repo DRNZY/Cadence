@@ -30,6 +30,8 @@ export interface Track {
   format: string;
   bitrate?: number;
   sampleRate?: number;
+  bitsPerSample?: number;
+  channels?: number;
   filePath: string;
   coverPath?: string;
   hasLyrics: boolean;
@@ -40,7 +42,6 @@ export interface Track {
   replayGainAlbum?: number;
   /** Legacy alias, track-then-album. Prefer the two fields above. */
   replayGain?: number;
-  bitsPerSample?: number;
   /**
    * ALBUMARTIST, separate from the track artist. Present on most well-tagged
    * files and the field that identifies a release when tracks carry individual

@@ -329,24 +329,34 @@ const WidgetCardItem = React.memo<WidgetCardItemProps>(({
             <div className="p-4 space-y-2.5 text-xs">
               <div className="flex items-center justify-between pb-2 border-b border-white/5">
                 <span className="text-neutral-400">Container / Codec</span>
-                <span className="font-mono font-bold text-white uppercase">{currentTrack?.format || "FLAC"}</span>
+                <span className="font-mono font-bold text-white uppercase">{currentTrack?.format || "—"}</span>
               </div>
+              {currentTrack?.bitsPerSample ? (
+                <div className="flex items-center justify-between pb-2 border-b border-white/5">
+                  <span className="text-neutral-400">Bit Depth</span>
+                  <span className="font-mono text-neutral-200">{currentTrack.bitsPerSample}-bit</span>
+                </div>
+              ) : null}
               <div className="flex items-center justify-between pb-2 border-b border-white/5">
                 <span className="text-neutral-400">Bitrate</span>
                 <span className="font-mono text-primary font-semibold">
-                  {formatBitrate(currentTrack?.bitrate)}
+                  {formatBitrate(currentTrack?.bitrate) || "—"}
                 </span>
               </div>
               <div className="flex items-center justify-between pb-2 border-b border-white/5">
                 <span className="text-neutral-400">Sample Rate</span>
                 <span className="font-mono text-neutral-200">
-                  {currentTrack?.sampleRate ? `${(currentTrack.sampleRate / 1000).toFixed(1)} kHz` : "44.1 kHz"}
+                  {currentTrack?.sampleRate ? `${(currentTrack.sampleRate / 1000).toFixed(1)} kHz` : "—"}
                 </span>
               </div>
               <div className="flex items-center justify-between pb-2 border-b border-white/5">
                 <span className="text-neutral-400">ReplayGain</span>
                 <span className="font-mono text-neutral-300">
-                  {currentTrack?.replayGain ? `${currentTrack.replayGain > 0 ? "+" : ""}${currentTrack.replayGain.toFixed(1)} dB` : "0.0 dB"}
+                  {currentTrack?.replayGainTrack !== undefined
+                    ? `${currentTrack.replayGainTrack > 0 ? "+" : ""}${currentTrack.replayGainTrack.toFixed(1)} dB`
+                    : currentTrack?.replayGain !== undefined
+                    ? `${currentTrack.replayGain > 0 ? "+" : ""}${currentTrack.replayGain.toFixed(1)} dB`
+                    : "—"}
                 </span>
               </div>
               <div className="flex items-center justify-between">

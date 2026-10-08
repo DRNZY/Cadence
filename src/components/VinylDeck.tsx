@@ -357,11 +357,14 @@ const tick = (now: number) => {
         <div className="flex items-center space-x-2 shrink-0">
           {currentTrack && (
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-neutral-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              <span>{currentTrack.format}</span>
-              {currentTrack.sampleRate && (
-                <span className="text-neutral-500 hidden sm:inline">• {(currentTrack.sampleRate / 1000).toFixed(1)}kHz</span>
-              )}
+              <span className={`w-1.5 h-1.5 rounded-full ${isPlaying ? "bg-primary animate-pulse" : "bg-neutral-500"}`} />
+              <span className="font-bold text-white uppercase">{currentTrack.format}</span>
+              {currentTrack.bitsPerSample ? (
+                <span className="text-neutral-400 hidden sm:inline">• {currentTrack.bitsPerSample}-bit</span>
+              ) : null}
+              {currentTrack.sampleRate ? (
+                <span className="text-neutral-500 hidden sm:inline">• {(currentTrack.sampleRate / 1000).toFixed(1)} kHz</span>
+              ) : null}
             </div>
           )}
         </div>
@@ -445,10 +448,7 @@ const tick = (now: number) => {
           >
             {/* Sleeve + Peeking Vinyl Record Presentation (Fluid Dynamic Scaling & Centered Envelope) */}
             <div 
-              className="relative flex items-center justify-center select-none cursor-pointer"
-              onMouseEnter={handleCoverMouseEnter}
-              onMouseMove={handleCoverMouseMove}
-              onMouseLeave={handleCoverMouseLeave}
+              className="relative flex items-center justify-center select-none"
               style={{
                 perspective: 1200,
                 width: `${isPlaying ? Math.round(dynamicSleeveSize * 1.38) : dynamicSleeveSize}px`,
@@ -456,10 +456,18 @@ const tick = (now: number) => {
                 transition: "width 300ms ease, height 300ms ease"
               }}
             >
+              {/* Stable invisible interaction hitbox overlay that never transforms in 3D */}
+              <div
+                className="absolute inset-0 z-30 cursor-pointer"
+                onMouseEnter={handleCoverMouseEnter}
+                onMouseMove={handleCoverMouseMove}
+                onMouseLeave={handleCoverMouseLeave}
+              />
+
               {/* Unified 3D Tilt Assembly (Jacket & Vinyl Plate move in lockstep with zero input lag) */}
               <div
                 ref={tiltRef}
-                className="relative w-full h-full flex items-center justify-center"
+                className="relative w-full h-full flex items-center justify-center pointer-events-none"
                 style={{
                   transformStyle: "preserve-3d",
                   willChange: "transform"
@@ -503,9 +511,7 @@ const tick = (now: number) => {
                     transform: "translateZ(26px)",
                     transformStyle: "preserve-3d"
                   }}
-                  className={`shrink-0 aspect-square rounded-3xl overflow-hidden shadow-2xl relative border border-white/15 bg-neutral-900 z-10 ${
-                    isPlaying ? "self-start" : ""
-                  }`}
+                  className="shrink-0 aspect-square rounded-3xl overflow-hidden shadow-2xl relative border border-white/15 bg-neutral-900 z-10"
                 >
                   <img
                     src={coverUrl}
@@ -567,24 +573,33 @@ const tick = (now: number) => {
                 <div className="flex items-center justify-center gap-2 mt-3.5 flex-wrap">
                   <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md shadow-sm text-xs font-mono text-neutral-300">
                     <span className={`w-1.5 h-1.5 rounded-full ${isPlaying ? "bg-primary animate-pulse" : "bg-neutral-500"}`} />
-                    <span className="font-bold text-white uppercase">{currentTrack.format || "FLAC"}</span>
+                    <span className="font-bold text-white uppercase">{currentTrack.format}</span>
+                    {currentTrack.bitsPerSample ? (
+                      <>
+                        <span className="text-neutral-600">•</span>
+                        <span>{currentTrack.bitsPerSample}-bit</span>
+                      </>
+                    ) : null}
+                    {currentTrack.sampleRate ? (
+                      <>
+                        <span className="text-neutral-600">•</span>
+                        <span>{(currentTrack.sampleRate / 1000).toFixed(1)} kHz</span>
+                      </>
+                    ) : null}
                     {currentTrack.bitrate ? (
                       <>
                         <span className="text-neutral-600">•</span>
                         <span>{formatBitrate(currentTrack.bitrate)}</span>
                       </>
                     ) : null}
-                    {currentTrack.sampleRate && (
-                      <>
-                        <span className="text-neutral-600">•</span>
-                        <span>{(currentTrack.sampleRate / 1000).toFixed(1)} kHz</span>
-                      </>
-                    )}
                   </div>
 
-                  {currentTrack.replayGain !== undefined && (
+                  {(currentTrack.replayGainTrack !== undefined || currentTrack.replayGain !== undefined) && (
                     <div className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-neutral-400">
-                      <span>{currentTrack.replayGain > 0 ? "+" : ""}{currentTrack.replayGain.toFixed(1)} dB</span>
+                      <span>
+                        {(currentTrack.replayGainTrack ?? currentTrack.replayGain ?? 0) > 0 ? "+" : ""}
+                        {(currentTrack.replayGainTrack ?? currentTrack.replayGain ?? 0).toFixed(1)} dB
+                      </span>
                     </div>
                   )}
                 </div>

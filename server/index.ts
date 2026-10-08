@@ -301,6 +301,8 @@ export interface Track {
   replayGain?: number;
   /** Container bit depth of the audio stream, when ffprobe reports one. */
   bitsPerSample?: number;
+  /** Number of audio channels (e.g. 1 = Mono, 2 = Stereo). */
+  channels?: number;
   /**
    * ALBUMARTIST, kept separate from the track artist.
    *
@@ -880,7 +882,33 @@ async function extractMetadata(filePath: string): Promise<ExtractedMetadata> {
         bitrate = Math.round((stat.size * 8) / duration);
       } catch {}
     }
-    const sampleRate = parseInt(stream.sample_rate || "44100", 10);
+
+    const codecName = stream.codec_name ? String(stream.codec_name).toLowerCase() : "";
+    let detectedFormat: string | undefined = undefined;
+    if (codecName === "flac") detectedFormat = "FLAC";
+    else if (codecName === "mp3") detectedFormat = "MP3";
+    else if (codecName === "alac") detectedFormat = "ALAC";
+    else if (codecName === "aac") detectedFormat = "AAC";
+    else if (codecName === "opus") detectedFormat = "OPUS";
+    else if (codecName === "vorbis") detectedFormat = "OGG";
+    else if (codecName === "wavpack") detectedFormat = "WAVPACK";
+    else if (codecName === "ape") detectedFormat = "APE";
+    else if (codecName.startsWith("pcm_")) detectedFormat = "WAV";
+    else if (codecName.startsWith("dsd_")) detectedFormat = "DSD";
+    else if (format.format_name) {
+      const fn = String(format.format_name).toLowerCase();
+      if (fn.includes("flac")) detectedFormat = "FLAC";
+      else if (fn.includes("mp3")) detectedFormat = "MP3";
+      else if (fn.includes("ogg")) detectedFormat = "OGG";
+      else if (fn.includes("wav")) detectedFormat = "WAV";
+      else if (fn.includes("aac")) detectedFormat = "AAC";
+    }
+
+    const rawSampleRate = stream.sample_rate ? parseInt(stream.sample_rate, 10) : undefined;
+    const sampleRate = (rawSampleRate && !isNaN(rawSampleRate) && rawSampleRate > 0) ? rawSampleRate : undefined;
+    const rawChannels = stream.channels ? parseInt(stream.channels, 10) : undefined;
+    const channels = (rawChannels && !isNaN(rawChannels) && rawChannels > 0) ? rawChannels : undefined;
+
     const bitsRaw = parseInt(stream.bits_per_raw_sample || "", 10);
     const bitsGeneric = parseInt(stream.bits_per_sample || "", 10);
     const bitsPerSample = !isNaN(bitsRaw) && bitsRaw > 0
@@ -936,13 +964,15 @@ async function extractMetadata(filePath: string): Promise<ExtractedMetadata> {
       album,
       year,
       trackNumber: isNaN(trackNumber) ? undefined : trackNumber,
- discNumber: isNaN(discNumber) || discNumber <= 0 ? undefined : discNumber,
+      discNumber: isNaN(discNumber) || discNumber <= 0 ? undefined : discNumber,
       compilation: compilation || undefined,
       musicbrainzAlbumId,
       duration: isNaN(duration) ? 0 : duration,
-      bitrate,
+      format: detectedFormat,
+      bitrate: (!bitrate || isNaN(bitrate) || bitrate <= 0) ? undefined : bitrate,
       sampleRate,
       bitsPerSample,
+      channels,
       replayGainTrack,
       replayGainAlbum,
       replayGain
@@ -984,8 +1014,8 @@ interface CachedTrackRecord {
  * only thing that can invalidate those. Bumping it costs one full re-probe of
  * the library.
  */
-// v4 added unified albumId / extractPrimaryArtist and reworked multi-disc grouping
-const LIBRARY_CACHE_VERSION = 4;
+// v5 added codec-level format detection, real sample rate extraction without hardcoded fallbacks, and channels
+const LIBRARY_CACHE_VERSION = 5;
 
 interface LibraryCacheFile {
   version: number;
@@ -1143,10 +1173,11 @@ const track: Track = {
       year: meta.year,
       trackNumber: meta.trackNumber,
       duration: meta.duration || 0,
-      format: ext.replace(".", "").toUpperCase(),
+      format: meta.format || ext.replace(".", "").toUpperCase(),
       bitrate: meta.bitrate,
       sampleRate: meta.sampleRate,
       bitsPerSample: meta.bitsPerSample,
+      channels: meta.channels,
       filePath: fullPath,
       coverPath,
       hasLyrics,

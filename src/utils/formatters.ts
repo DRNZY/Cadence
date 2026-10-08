@@ -4,7 +4,7 @@
 
 export function formatBitrate(bitrate?: number): string {
   if (!bitrate || bitrate <= 0 || isNaN(bitrate)) {
-    return "Lossless";
+    return "";
   }
   // If bitrate is in bps (> 10000), convert to kbps
   const kbps = bitrate > 10000 ? Math.round(bitrate / 1000) : Math.round(bitrate);
