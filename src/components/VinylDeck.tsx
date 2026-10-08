@@ -56,53 +56,6 @@ export const VinylDeck: React.FC<VinylDeckProps> = React.memo(({
 }) => {
   const [isScratching, setIsScratching] = useState(false);
   const [scratchRpmDisplay, setScratchRpmDisplay] = useState<number>(0);
-  /**
-   * Ultra-smooth lerped 3D card tilt for Album Cover hero presentation.
-   * Driven by dynamic rAF physics interpolation with zero CSS transition fighting,
-   * completely eliminating boundary jitter, hover oscillation, and input lag.
-   */
-  const tiltRef = useRef<HTMLDivElement | null>(null);
-  const tiltRafRef = useRef<number | null>(null);
-  const currentTiltRef = useRef<{ x: number; y: number; scale: number }>({ x: 0, y: 0, scale: 1 });
-  const targetTiltRef = useRef<{ x: number; y: number; scale: number }>({ x: 0, y: 0, scale: 1 });
-  const isCoverHoveredRef = useRef<boolean>(false);
-
-  const startTiltLoop = () => {
-    if (tiltRafRef.current) return;
-    const animateTilt = () => {
-      const current = currentTiltRef.current;
-      const target = targetTiltRef.current;
-      const lerpFactor = isCoverHoveredRef.current ? 0.14 : 0.08;
-
-      current.x += (target.x - current.x) * lerpFactor;
-      current.y += (target.y - current.y) * lerpFactor;
-      current.scale += (target.scale - current.scale) * lerpFactor;
-
-      if (tiltRef.current) {
-        tiltRef.current.style.transform = `rotateX(${current.y.toFixed(2)}deg) rotateY(${current.x.toFixed(2)}deg) scale3d(${current.scale.toFixed(4)}, ${current.scale.toFixed(4)}, 1)`;
-      }
-
-      const dx = Math.abs(target.x - current.x);
-      const dy = Math.abs(target.y - current.y);
-      const ds = Math.abs(target.scale - current.scale);
-
-      if (!isCoverHoveredRef.current && dx < 0.02 && dy < 0.02 && ds < 0.001) {
-        current.x = 0;
-        current.y = 0;
-        current.scale = 1;
-        if (tiltRef.current) {
-          tiltRef.current.style.transform = "rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
-        }
-        tiltRafRef.current = null;
-        return;
-      }
-
-      tiltRafRef.current = requestAnimationFrame(animateTilt);
-    };
-
-    tiltRafRef.current = requestAnimationFrame(animateTilt);
-  };
-
   const platterRef = useRef<HTMLDivElement | null>(null);
   const cdDiscRef = useRef<HTMLDivElement | null>(null);
   const rotationAngleRef = useRef<number>(0);
@@ -149,7 +102,6 @@ export const VinylDeck: React.FC<VinylDeckProps> = React.memo(({
     ro.observe(el);
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
-      if (tiltRafRef.current) cancelAnimationFrame(tiltRafRef.current);
       ro.disconnect();
     };
   }, []);
@@ -323,32 +275,7 @@ const tick = (now: number) => {
     }
   };
 
-  // 3D Card Hover for Cover mode with buttery smooth lerped physics
-  const handleCoverMouseEnter = () => {
-    isCoverHoveredRef.current = true;
-    startTiltLoop();
-  };
 
-  const handleCoverMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    isCoverHoveredRef.current = true;
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const normX = Math.max(-0.5, Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5));
-    const normY = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5));
-
-    targetTiltRef.current = {
-      x: normX * 6,
-      y: -normY * 6,
-      scale: 1.015
-    };
-    startTiltLoop();
-  };
-
-  const handleCoverMouseLeave = () => {
-    isCoverHoveredRef.current = false;
-    targetTiltRef.current = { x: 0, y: 0, scale: 1 };
-    startTiltLoop();
-  };
 
   return (
     <div ref={containerRef} className="flex flex-col items-center justify-between h-full w-full p-4 md:p-6 select-none relative overflow-hidden">
@@ -448,81 +375,59 @@ const tick = (now: number) => {
           >
             {/* Sleeve + Peeking Vinyl Record Presentation (Fluid Dynamic Scaling & Centered Envelope) */}
             <div 
-              className="relative flex items-center justify-center select-none"
+              className="relative select-none transition-all duration-500 ease-out hover:scale-[1.02] group cursor-pointer"
               style={{
-                perspective: 1200,
                 width: `${isPlaying ? Math.round(dynamicSleeveSize * 1.38) : dynamicSleeveSize}px`,
                 height: `${dynamicSleeveSize}px`,
-                transition: "width 300ms ease, height 300ms ease"
+                transition: "width 300ms ease, height 300ms ease, transform 500ms cubic-bezier(0.16, 1, 0.3, 1)"
               }}
             >
-              {/* Stable invisible interaction hitbox overlay that never transforms in 3D */}
+              {/* Vinyl Record that slides out smoothly from behind sleeve (Strictly at z-10 behind the jacket) */}
               <div
-                className="absolute inset-0 z-30 cursor-pointer"
-                onMouseEnter={handleCoverMouseEnter}
-                onMouseMove={handleCoverMouseMove}
-                onMouseLeave={handleCoverMouseLeave}
-              />
-
-              {/* Unified 3D Tilt Assembly (Jacket & Vinyl Plate move in lockstep with zero input lag) */}
-              <div
-                ref={tiltRef}
-                className="relative w-full h-full flex items-center justify-center pointer-events-none"
+                className={`absolute top-1/2 -translate-y-1/2 aspect-square rounded-full shadow-2xl z-10 pointer-events-none transition-all duration-700 ease-out ${
+                  isPlaying 
+                    ? "opacity-100 rotate-12" 
+                    : "opacity-0 rotate-0"
+                }`}
                 style={{
-                  transformStyle: "preserve-3d",
-                  willChange: "transform"
+                  width: `${Math.round(dynamicSleeveSize * 0.94)}px`,
+                  height: `${Math.round(dynamicSleeveSize * 0.94)}px`,
+                  right: isPlaying ? 0 : `${Math.round(dynamicSleeveSize * 0.03)}px`,
+                  background: "radial-gradient(circle, #25252a 0%, #16161a 50%, #0a0a0c 100%)",
+                  boxShadow: "0 20px 40px rgba(0,0,0,0.6)",
+                  border: "2px solid rgba(255,255,255,0.08)"
                 }}
               >
-                {/* Vinyl Record that slides out smoothly from behind sleeve */}
-                <div
-                  className={`absolute top-1/2 -translate-y-1/2 aspect-square rounded-full shadow-2xl z-0 pointer-events-none transition-all duration-700 ease-out ${
-                    isPlaying 
-                      ? "opacity-100 rotate-12" 
-                      : "opacity-0 rotate-0"
-                  }`}
-                  style={{
-                    width: `${Math.round(dynamicSleeveSize * 0.94)}px`,
-                    height: `${Math.round(dynamicSleeveSize * 0.94)}px`,
-                    right: isPlaying ? 0 : `${Math.round(dynamicSleeveSize * 0.03)}px`,
-                    transform: "translateZ(0px)",
-                    background: "radial-gradient(circle, #25252a 0%, #16161a 50%, #0a0a0c 100%)",
-                    boxShadow: "0 25px 60px rgba(0,0,0,0.8), 0 0 35px rgba(0,0,0,0.6)",
-                    border: "2px solid rgba(255,255,255,0.08)"
-                  }}
-                >
-                  {/* Vinyl Grooves Texture */}
-                  <div className="absolute inset-0 rounded-full vinyl-grooves opacity-95" />
-                  {/* Dynamic Vinyl Sheen */}
-                  <div className="absolute inset-0 rounded-full vinyl-sheen opacity-80" />
-                  {/* Spinning Center Label with Album Artwork */}
-                  <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[34%] aspect-square rounded-full overflow-hidden border-2 border-neutral-900 shadow-lg ${isPlaying ? "animate-spin-vinyl" : ""}`}>
-                    <img src={coverUrl} alt="" className="w-full h-full object-cover select-none pointer-events-none" />
-                    <div className="absolute inset-0 bg-black/15" />
-                    {/* Spindle hole */}
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-neutral-950 border border-neutral-400/80 shadow-inner" />
-                  </div>
+                {/* Vinyl Grooves Texture */}
+                <div className="absolute inset-0 rounded-full vinyl-grooves opacity-95" />
+                {/* Dynamic Vinyl Sheen */}
+                <div className="absolute inset-0 rounded-full vinyl-sheen opacity-80" />
+                {/* Spinning Center Label with Album Artwork */}
+                <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[34%] aspect-square rounded-full overflow-hidden border-2 border-neutral-900 shadow-lg ${isPlaying ? "animate-spin-vinyl" : ""}`}>
+                  <img src={coverUrl} alt="" className="w-full h-full object-cover select-none pointer-events-none" />
+                  <div className="absolute inset-0 bg-black/15" />
+                  {/* Spindle hole */}
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-neutral-950 border border-neutral-400/80 shadow-inner" />
                 </div>
+              </div>
 
-                {/* Main Album Jacket Card Frame with 3D Elevation */}
-                <div
-                  style={{
-                    width: `${dynamicSleeveSize}px`,
-                    height: `${dynamicSleeveSize}px`,
-                    transform: "translateZ(1px)",
-                    transformStyle: "preserve-3d",
-                    WebkitMaskImage: "-webkit-radial-gradient(white, black)"
-                  }}
-                  className="shrink-0 aspect-square rounded-3xl overflow-hidden shadow-2xl relative border border-white/15 bg-neutral-900 z-10"
-                >
-                  <img
-                    src={coverUrl}
-                    alt={currentTrack?.album || "Cover"}
-                    className="w-full h-full object-cover select-none pointer-events-none"
-                    style={{ WebkitMaskImage: "-webkit-radial-gradient(white, black)" }}
-                  />
-                  {/* Glass sheen highlight */}
-                  <div className="absolute inset-0 bg-gradient-to-tr from-black/40 via-transparent to-white/10 pointer-events-none" />
-                </div>
+              {/* Main Album Jacket Card Frame (Firmly in front at z-20) */}
+              <div
+                style={{
+                  width: `${dynamicSleeveSize}px`,
+                  height: `${dynamicSleeveSize}px`,
+                  WebkitMaskImage: "-webkit-radial-gradient(white, black)"
+                }}
+                className="absolute left-0 top-0 shrink-0 aspect-square rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-neutral-900 z-20 pointer-events-none"
+              >
+                <img
+                  src={coverUrl}
+                  alt={currentTrack?.album || "Cover"}
+                  className="w-full h-full object-cover select-none pointer-events-none transition-transform duration-500 group-hover:scale-[1.02]"
+                  style={{ WebkitMaskImage: "-webkit-radial-gradient(white, black)" }}
+                />
+                {/* Glass sheen highlight */}
+                <div className="absolute inset-0 bg-gradient-to-tr from-black/40 via-transparent to-white/10 pointer-events-none" />
               </div>
 
               {/* Ambient Floor Shadow / Reflection */}
