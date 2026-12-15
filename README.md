@@ -1,23 +1,54 @@
+<p align="center">
+ <img src="assets/cadence_banner.png" alt="Cadence music player" width="100%" />
+</p>
+
 # Cadence
 
-A Linux desktop audio player with a Web Audio DSP engine and synchronized lyrics.
+<p>
+![TypeScript](https://img.shields.io/badge/-TypeScript-1ED760?style=for-the-badge&logo=typescript&logoColor=0F172A&labelColor=0F172A)
+![React](https://img.shields.io/badge/-React-1ED760?style=for-the-badge&logo=react&logoColor=0F172A&labelColor=0F172A)
+![Vite](https://img.shields.io/badge/-Vite-1ED760?style=for-the-badge&logo=vite&logoColor=0F172A&labelColor=0F172A)
+![Tailwind](https://img.shields.io/badge/-Tailwind-1ED760?style=for-the-badge&logo=tailwindcss&logoColor=0F172A&labelColor=0F172A)
+</p>
+
+
+Cadence plays your music on your Linux computer. Your songs stay on your own machine, the words follow along as the music plays, and you can change the sound to suit your ears.
 
 ## Features
 
-* 32-bit floating point audio engine supporting FLAC (up to 24-bit/192kHz), ALAC, WAV, MP3, AAC, and OPUS with a 10-band parametric EQ, tube saturation, dynamic bass boost, and ReplayGain loudness normalization.
-* Customizable UI layouts with motion scaling, dockable player controls, and visualizers (Album Art, Analog Turntable, and CD modes).
-* Sub-millisecond synchronized LRC lyrics with auto-centering viewport tracking and search.
-* Local playback controls, Last.fm scrobbling, Discord presence, and remote control through `cadence-ctl`.
+* Play your own music files, including MP3, FLAC, WAV, and high-resolution audio files.
+* Follow the lyrics as they are sung. The words stay easy to read, and you can search for a line.
+* Choose a look you like, from the album cover to a spinning vinyl turntable or a CD view.
+* Volume stays even when quiet and loud songs follow each other. You can also share what you are listening to and control playback from another device at home.
 
-## Installation
+## Screenshots
 
-The current desktop build uses GTK 3 and the system WebKitGTK 4.1 engine. On Arch or CachyOS, install the build and runtime packages:
+| Turntable | Lyrics | Settings |
+|---|---|---|
+| <img src="docs/screenshots/screenshot-turntable.png" alt="Cadence turntable view" width="480"> | <img src="docs/screenshots/screenshot-lyrics.png" alt="Cadence synced lyrics view" width="480"> | <img src="docs/screenshots/screenshot-settings.png" alt="Cadence settings view" width="480"> |
 
+## Installation & build
+
+The desktop build uses GTK 3 and the WebKitGTK 4.1 engine.
+
+### Dependencies
+
+Artix Linux (Arch-based, non-systemd):
 ```bash
-sudo pacman -S --needed base-devel pkgconf gtk3 webkit2gtk-4.1 libsoup3 json-glib nodejs ffmpeg
+# Core build toolchain, GTK3, WebKitGTK, and audio codecs
+sudo pacman -S --needed base-devel pkgconf gtk3 webkit2gtk-4.1 libsoup3 json-glib nodejs npm ffmpeg
+
+# Audio pipeline and session management (runit / dinit / s6 / openrc)
+# Ensure PipeWire and D-Bus session services are active:
+sudo pacman -S pipewire pipewire-pulse pipewire-alsa wireplumber elogind dbus
 ```
 
-Build and install locally:
+Arch Linux:
+```bash
+sudo pacman -S --needed base-devel pkgconf gtk3 webkit2gtk-4.1 libsoup3 json-glib nodejs npm ffmpeg
+```
+
+### Build & run locally
 
 ```bash
 npm ci
@@ -25,7 +56,7 @@ npm run install:local
 cadence
 ```
 
-The installed Cadence files are under `~/.local/lib/cadence`; the launcher is `~/.local/bin/cadence`. The UI uses the native window titlebar. Audio still plays in the visible Cadence window.
+The installed files reside in `~/.local/lib/cadence` with the launcher binary at `~/.local/bin/cadence`. On Artix systems without systemd user services, MPRIS2 media key handling communicates through the standard session D-Bus bus (`dbus-launch` or desktop compositor environment).
 
 ## Development
 
