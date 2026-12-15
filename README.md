@@ -4,12 +4,11 @@
 
 # Cadence
 
-<p>
 ![TypeScript](https://img.shields.io/badge/-TypeScript-1ED760?style=for-the-badge&logo=typescript&logoColor=0F172A&labelColor=0F172A)
 ![React](https://img.shields.io/badge/-React-1ED760?style=for-the-badge&logo=react&logoColor=0F172A&labelColor=0F172A)
 ![Vite](https://img.shields.io/badge/-Vite-1ED760?style=for-the-badge&logo=vite&logoColor=0F172A&labelColor=0F172A)
 ![Tailwind](https://img.shields.io/badge/-Tailwind-1ED760?style=for-the-badge&logo=tailwindcss&logoColor=0F172A&labelColor=0F172A)
-</p>
+
 
 
 Cadence plays your music on your Linux computer. Your songs stay on your own machine, the words follow along as the music plays, and you can change the sound to suit your ears.
